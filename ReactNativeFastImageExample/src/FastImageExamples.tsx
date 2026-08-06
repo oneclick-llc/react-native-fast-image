@@ -3,6 +3,7 @@ import {ScrollView, StatusBar, StyleSheet, Text, View} from 'react-native';
 import Section from './Section';
 import FeatureText from './FeatureText';
 import StatusBarUnderlay, {STATUS_BAR_HEIGHT} from './StatusBarUnderlay';
+import {ResizeSizeExample} from './ResizeSizeExample';
 import {PriorityExample} from './PriorityExample';
 import {GifExample} from './GifExample';
 import {BorderRadiusExample} from './BorderRadiusExample';
@@ -32,6 +33,7 @@ const FastImageExample = () => (
           <Text style={styles.titleText}>🚩 FastImage</Text>
           <FeatureText text="Tap images to reload examples." />
         </Section>
+        <ResizeSizeExample />
         <PriorityExample />
         <GifExample />
         <SvgExample />
