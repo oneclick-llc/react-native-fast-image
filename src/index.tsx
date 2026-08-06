@@ -21,8 +21,8 @@ import {
 const isFabricEnabled = (global as any)?.nativeFabricUIManager != null
 const isTurboModuleEnabled = (global as any).__turboModuleProxy != null
 const FastImageViewModule = isTurboModuleEnabled
-    ? require('./NativeFastImageView').default
-    : NativeModules.FastImageView
+    ? require('./NativeFastImageViewModule').default
+    : NativeModules.FastImageViewModule
 
 const FastImageView = isFabricEnabled
     ? require('./FastImageViewNativeComponent').default
@@ -43,6 +43,13 @@ const priority = {
     low: 'low',
     normal: 'normal',
     high: 'high',
+} as const
+
+export type Transition = 'fade' | 'none'
+
+const transition = {
+    fade: 'fade',
+    none: 'none',
 } as const
 
 type Cache = 'immutable' | 'web' | 'cacheOnly'
@@ -85,6 +92,12 @@ export interface OnProgressEvent {
     }
 }
 
+export interface OnErrorEvent {
+    nativeEvent: {
+        error: string
+    }
+}
+
 export interface ImageStyle extends FlexStyle, TransformsStyle, ShadowStyleIOS {
     backfaceVisibility?: 'visible' | 'hidden'
     borderBottomLeftRadius?: number
@@ -105,6 +118,7 @@ export interface FastImageProps extends AccessibilityProps, ViewProps {
     defaultSource?: ImageRequireSource
     resizeMode?: ResizeMode
     fallback?: boolean
+    transition?: Transition
 
     onLoadStart?(): void
 
@@ -112,7 +126,7 @@ export interface FastImageProps extends AccessibilityProps, ViewProps {
 
     onLoad?(event: OnLoadEvent): void
 
-    onError?(): void
+    onError?(event: OnErrorEvent): void
 
     onLoadEnd?(): void
 
@@ -138,6 +152,13 @@ export interface FastImageProps extends AccessibilityProps, ViewProps {
      */
 
     tintColor?: ColorValue
+
+    /**
+     * BlurRadius
+     *
+     * The blur radius of the blur filter added to the image.
+     */
+    blurRadius?: number
 
     /**
      * A unique identifier for this element to be used in UI Automation testing scripts.
@@ -177,6 +198,7 @@ function FastImageBase({
     source,
     defaultSource,
     tintColor,
+    blurRadius,
     onLoadStart,
     onProgress,
     onLoad,
@@ -185,8 +207,8 @@ function FastImageBase({
     style,
     fallback,
     children,
-
-    resizeMode = 'cover',
+    transition: transitionProp,
+    resizeMode: resizeModeProp = 'cover',
     forwardedRef,
     ...props
 }: FastImageProps & { forwardedRef: React.Ref<any> }) {
@@ -212,7 +234,8 @@ function FastImageBase({
                     onLoad={onLoad as any}
                     onError={onError}
                     onLoadEnd={onLoadEnd}
-                    resizeMode={resizeMode}
+                    resizeMode={resizeModeProp}
+                    blurRadius={blurRadius}
                 />
                 {children}
             </View>
@@ -260,7 +283,9 @@ function FastImageBase({
                 onFastImageLoad={onLoad}
                 onFastImageError={onError}
                 onFastImageLoadEnd={onLoadEnd}
-                resizeMode={resizeMode}
+                resizeMode={resizeModeProp}
+                transition={transitionProp}
+                blurRadius={blurRadius}
             />
             {children}
         </View>
@@ -282,6 +307,7 @@ export interface FastImageStaticProperties {
     priority: typeof priority
     cacheControl: typeof cacheControl
     cacheTier: typeof cacheTier
+    transition: typeof transition
     preload: (sources: Source[]) => void
     clearMemoryCache: () => Promise<void>
     clearDiskCache: () => Promise<void>
@@ -297,6 +323,8 @@ FastImage.cacheControl = cacheControl
 FastImage.cacheTier = cacheTier
 
 FastImage.priority = priority
+
+FastImage.transition = transition
 
 FastImage.preload = (sources: Source[]) => FastImageViewModule.preload(sources)
 

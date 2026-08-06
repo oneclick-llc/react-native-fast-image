@@ -100,6 +100,17 @@ class FastImageViewManager extends SimpleViewManager<FastImageViewWithUrl> imple
         final FastImageViewWithUrl.ScaleType scaleType = FastImageViewConverter.getScaleType(resizeMode);
         view.setScaleType(scaleType);
     }
+    @Override
+    @ReactProp(name = "blurRadius")
+    public void setBlurRadius(FastImageViewWithUrl view, int blurRadius) {
+        view.setBlurRadius(blurRadius);
+    }
+
+    @Override
+    @ReactProp(name = "transition")
+    public void setTransition(FastImageViewWithUrl view, @Nullable String transition) {
+        view.setTransition(transition);
+    }
 
     @Override
     public void setResizeSize(FastImageViewWithUrl view, @androidx.annotation.Nullable ReadableMap value) {

@@ -36,6 +36,11 @@ static float static_secondaryDiskCacheSizeMB = 200;
     [[SDImageCodersManager sharedManager] addCoder:[SDImageVideoCoder sharedCoder]];
     [[SDImageCodersManager sharedManager] addCoder:[SDImageAVIFCoder sharedCoder]];
     [[SDImageCodersManager sharedManager] addCoder:[SDImageWebPCoder sharedCoder]];
+#if !defined(DISABLE_SVG) || DISABLE_SVG == 0
+    // Пришло с апстримом (8.12): SVG. Регистрируется здесь, как и остальные, —
+    // в вью кодеков нет.
+    [[SDImageCodersManager sharedManager] addCoder:[SDImageSVGCoder sharedCoder]];
+#endif
     
     // Setup caches
     // Sizes can be altered by calling [FFFastImageViewManager setup] from your AppDelegate

@@ -4,6 +4,9 @@
 #import <SDWebImageVideoCoder/SDWebImageVideoCoder.h>
 #import <SDWebImageAVIFCoder/SDImageAVIFCoder.h>
 #import <SDWebImageWebPCoder/SDImageWebPCoder.h>
+#if !defined(DISABLE_SVG) || DISABLE_SVG == 0
+#import <SDWebImageSVGCoder/SDImageSVGCoder.h>
+#endif
 
 @interface FFFastImageHelper : NSObject
  // call this from your AppDelegate in order for customizations to work
