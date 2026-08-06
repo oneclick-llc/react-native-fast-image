@@ -9,7 +9,6 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.graphics.PorterDuff;
 import android.os.Build;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 
@@ -113,8 +112,9 @@ class FastImageViewManager extends SimpleViewManager<FastImageViewWithUrl> imple
     }
 
     @Override
+    @ReactProp(name = "resizeSize")
     public void setResizeSize(FastImageViewWithUrl view, @androidx.annotation.Nullable ReadableMap value) {
-        Log.d("FastImageViewManager", "resizeSize is not supported on Android");
+        view.setResizeSize(value);
     }
 
     @Override

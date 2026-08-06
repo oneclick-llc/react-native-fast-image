@@ -37,6 +37,9 @@ class FastImageViewWithUrl extends AppCompatImageView {
     private Drawable mDefaultSource = null;
     private int mBlurRadius = 0;
     private int mBlurRadiusPrevious = 0;
+    // В какой размер (в пикселях) распаковывать картинку. Ноль — как раньше.
+    private int mResizeWidth = 0;
+    private int mResizeHeight = 0;
     public GlideUrl glideUrl;
     private String mTransition = "none"; // "none" | "fade"
 
@@ -58,6 +61,30 @@ class FastImageViewWithUrl extends AppCompatImageView {
         mNeedsReload = true;
         mBlurRadiusPrevious = mBlurRadius;
         mBlurRadius = blurRadius == null ? 0 : blurRadius;
+    }
+
+    /**
+     * Размер декодирования в пикселях.
+     *
+     * Glide и сам умеет считать размер по вью, в которую грузит, но полагаться
+     * на это нельзя: вью может быть ещё не измерена в момент запроса, а
+     * `wrap_content` он трактует как «во весь экран». Явный `override` убирает
+     * это гадание — снимок 5000×5000 распаковывается в те пиксели, что реально
+     * видны, а не в 95 МБ битмапа.
+     */
+    public void setResizeSize(@Nullable ReadableMap resizeSize) {
+        mNeedsReload = true;
+        if (resizeSize == null) {
+            mResizeWidth = 0;
+            mResizeHeight = 0;
+            return;
+        }
+        mResizeWidth = resizeSize.hasKey("width")
+                ? (int) Math.round(resizeSize.getDouble("width"))
+                : 0;
+        mResizeHeight = resizeSize.hasKey("height")
+                ? (int) Math.round(resizeSize.getDouble("height"))
+                : 0;
     }
 
     public void setTransition(@Nullable String transition) {
@@ -176,6 +203,10 @@ class FastImageViewWithUrl extends AppCompatImageView {
                                 .getOptions(context, imageSource, mSource, builderOptions)
                                 .placeholder(mDefaultSource) // show until loaded
                                 .fallback(mDefaultSource)); // null will not be treated as error
+
+                if (mResizeWidth > 0 && mResizeHeight > 0) {
+                    builder = builder.override(mResizeWidth, mResizeHeight);
+                }
 
                 if (key != null) {
                     builder.listener(new FastImageRequestListener(key));
