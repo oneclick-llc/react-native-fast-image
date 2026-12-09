@@ -260,7 +260,8 @@ class FastImageViewWithUrl extends AppCompatImageView {
                 }
 
                 if (key != null) {
-                    builder.listener(new FastImageRequestListener(key));
+                    // `listener` would drop Glide's global request listeners; append ours instead.
+                    builder.addListener(new FastImageRequestListener(key));
                 }
 
                 if ("fade".equals(mTransition)) {

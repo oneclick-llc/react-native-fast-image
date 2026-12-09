@@ -41,16 +41,19 @@ public class FastImageOkHttpProgressGlideModule extends LibraryGlideModule {
             @NonNull Glide glide,
             @NonNull Registry registry
     ) {
-        OkHttpClient client = OkHttpClientProvider
+        OkHttpClient.Builder clientBuilder = OkHttpClientProvider
                 .getOkHttpClient()
                 .newBuilder()
                 // React Native's client has no timeouts; 15 s matches iOS SDWebImage's downloadTimeout.
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(15, TimeUnit.SECONDS)
                 .writeTimeout(15, TimeUnit.SECONDS)
-                .addInterceptor(createInterceptor(progressListener))
-                .build();
-        OkHttpUrlLoader.Factory factory = new OkHttpUrlLoader.Factory(client);
+                .addInterceptor(createInterceptor(progressListener));
+        FastImageGlideHooks.OkHttpCustomizer customizer = FastImageGlideHooks.okHttpCustomizer;
+        if (customizer != null) {
+            clientBuilder = customizer.customize(clientBuilder);
+        }
+        OkHttpUrlLoader.Factory factory = new OkHttpUrlLoader.Factory(clientBuilder.build());
         registry.replace(GlideUrl.class, InputStream.class, factory);
     }
 
